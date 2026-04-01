@@ -13,8 +13,19 @@ class TestCalculateFunctions(unittest.TestCase):
         self.assertEqual(str(context.exception), "Dãy số không được rỗng nha.")
 
     def test_negative_numbers(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ValueError) as context:
             calculate_sum_and_average([1, -2, 3])
+        self.assertEqual(str(context.exception), "Tất cả các số phải là số nguyên dương.")
+
+    def test_zero_numbers(self):
+        with self.assertRaises(ValueError) as context:
+            calculate_sum_and_average([1, 0, 3])
+        self.assertEqual(str(context.exception), "Tất cả các số phải là số nguyên dương.")
+
+    def test_float_input(self):
+        with self.assertRaises(ValueError) as context:
+            calculate_sum_and_average([1, 2.5, 3])
+        self.assertEqual(str(context.exception), "Tất cả các phần tử trong dãy số phải là số nguyên.")
 
     def test_non_numeric_input(self):
         with self.assertRaises(ValueError):
@@ -26,6 +37,14 @@ class TestGetNumbersFromUser(unittest.TestCase):
     def test_valid_input(self, mock_input):
         self.assertEqual(get_numbers_from_user(), [1, 2, 3])
 
+    @patch('builtins.input', side_effect=[''])
+    def test_empty_input(self, mock_input):
+        self.assertEqual(get_numbers_from_user(), [])
+
+    @patch('builtins.input', side_effect=['   1      2   3   '])
+    def test_extra_spaces_input(self, mock_input):
+        self.assertEqual(get_numbers_from_user(), [1, 2, 3])
+
     @patch('builtins.print')
     @patch('builtins.input', side_effect=['a b c', '4 5'])
     def test_invalid_then_valid_input(self, mock_input, mock_print):
@@ -35,6 +54,12 @@ class TestGetNumbersFromUser(unittest.TestCase):
     @patch('builtins.print')
     @patch('builtins.input', side_effect=['-1 2', '4 5'])
     def test_negative_then_valid_input(self, mock_input, mock_print):
+        self.assertEqual(get_numbers_from_user(), [4, 5])
+        mock_print.assert_called_with("Lỗi: Tất cả các số phải là số nguyên dương.. Vui lòng nhập lại.")
+
+    @patch('builtins.print')
+    @patch('builtins.input', side_effect=['0 1', '4 5'])
+    def test_zero_then_valid_input(self, mock_input, mock_print):
         self.assertEqual(get_numbers_from_user(), [4, 5])
         mock_print.assert_called_with("Lỗi: Tất cả các số phải là số nguyên dương.. Vui lòng nhập lại.")
 
