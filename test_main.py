@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from main import calculate_sum_and_average, get_numbers_from_user
 
 class TestCalculateFunctions(unittest.TestCase):
@@ -18,6 +19,24 @@ class TestCalculateFunctions(unittest.TestCase):
     def test_non_numeric_input(self):
         with self.assertRaises(ValueError):
             calculate_sum_and_average(["a", "b", "c"])
+
+class TestGetNumbersFromUser(unittest.TestCase):
+
+    @patch('builtins.input', side_effect=['1 2 3'])
+    def test_valid_input(self, mock_input):
+        self.assertEqual(get_numbers_from_user(), [1, 2, 3])
+
+    @patch('builtins.print')
+    @patch('builtins.input', side_effect=['a b c', '4 5'])
+    def test_invalid_then_valid_input(self, mock_input, mock_print):
+        self.assertEqual(get_numbers_from_user(), [4, 5])
+        mock_print.assert_called_with("Lỗi: invalid literal for int() with base 10: 'a'. Vui lòng nhập lại.")
+
+    @patch('builtins.print')
+    @patch('builtins.input', side_effect=['-1 2', '4 5'])
+    def test_negative_then_valid_input(self, mock_input, mock_print):
+        self.assertEqual(get_numbers_from_user(), [4, 5])
+        mock_print.assert_called_with("Lỗi: Tất cả các số phải là số nguyên dương.. Vui lòng nhập lại.")
 
 if __name__ == '__main__':
     unittest.main()
